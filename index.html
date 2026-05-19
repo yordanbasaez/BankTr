@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atención Bancaria | Gestión Virtual</title>
+    <meta name="description" content="Plataforma bancaria realista enfocada en reducir filas y facilitar trámites de forma accesible.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal hidden" aria-modal="true" role="dialog">
+        <div class="modal-overlay" id="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="btn-close" id="btn-close-modal" aria-label="Cerrar modal">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+            <div class="modal-header">
+                <div class="logo-icon modal-icon text-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                    </svg>
+                </div>
+                <h2 class="modal-title">Iniciar Sesión</h2>
+                <p class="modal-subtitle">Acceda a sus documentos personales y trámites.</p>
+            </div>
+            <form id="login-form" class="standard-form">
+                <div class="form-group">
+                    <label for="rut">RUT del Titular</label>
+                    <input type="text" id="rut" class="form-control input-large" placeholder="Ej: 12.345.678-9" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Clave de Internet</label>
+                    <input type="password" id="password" class="form-control input-large" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-large btn-full mt-2">Ingresar a mi cuenta</button>
+                <div class="d-flex" style="justify-content: center; margin-top: 1rem;">
+                    <button type="button" class="btn-link" id="btn-crear-cuenta">Crear cuenta nueva</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Alert Modal (for Solicitudes) -->
+    <div id="alert-modal" class="modal hidden" aria-modal="true" role="dialog">
+        <div class="modal-overlay" id="alert-overlay"></div>
+        <div class="modal-content" style="text-align: center; padding: 3rem 2rem;">
+            <div class="alert-icon-large mx-auto mb-4" style="background-color: var(--success-bg); color: var(--success-text);">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            <h3 class="text-large font-bold mb-2" id="alert-title">Trámite Iniciado</h3>
+            <p class="text-muted mb-4" id="alert-desc">Hemos registrado su solicitud exitosamente. En breve recibirá un correo con el estado detallado.</p>
+            <button class="btn btn-primary btn-large" id="btn-close-alert">Aceptar y Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Header Principal -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo-section cursor-pointer" id="nav-logo">
+                <div class="logo-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L3 7v2h18V7L12 2zm0 0v20m-7-4h14M5 9v11m14-11v11M9 9v11m6-11v11" />
+                    </svg>
+                </div>
+                <h1 class="platform-name">Atención Bancaria <span class="light-text">| Gestión Virtual</span></h1>
+            </div>
+            <nav class="main-nav">
+                <button class="nav-link nav-btn active" data-target="view-home">Inicio</button>
+                <button class="nav-link nav-btn" data-target="view-solicitudes">Mis Trámites</button>
+                <button class="nav-link" id="nav-help" onclick="app.toggleChat(true)">Ayuda</button>
+                
+                <!-- Estado deslogueado -->
+                <div id="auth-guest">
+                    <button id="btn-login" class="btn btn-outline btn-large">Iniciar Sesión</button>
+                </div>
+                
+                <!-- Estado logueado -->
+                <div id="auth-logged" class="hidden user-profile">
+                    <div class="avatar-small">Y</div>
+                    <span class="user-name text-large">Hola, Yordan</span>
+                    <button id="btn-logout" class="btn-icon text-muted" aria-label="Cerrar sesión" title="Cerrar sesión">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" /></svg>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        
+        <!-- VISTA: INICIO (PORTADA) -->
+        <section id="view-home" class="view-section active">
+            <div class="hero-centered">
+                <h2 class="hero-title">Bienvenido a su Sucursal Virtual</h2>
+                <p class="hero-subtitle">Gestione sus trámites bancarios de forma simple y sin filas. Seleccione lo que necesita hacer hoy:</p>
+            </div>
+            
+            <div class="main-modules-grid">
+                <!-- Módulo 1 (Destacado) -->
+                <button class="huge-card primary-card nav-btn" data-target="view-agendamiento">
+                    <div class="huge-card-icon bg-blue">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5m-9-6h.008v.008H12v-.008zM12 15h.008v.008H12V15zm0 2.25h.008v.008H12v-.008z" /></svg>
+                    </div>
+                    <div class="huge-card-content">
+                        <h3>Agendamiento de Horas</h3>
+                        <p>Reserve atención presencial en sucursal sin esperas. Es rápido y no requiere clave.</p>
+                        <span class="card-action">Agendar ahora &rarr;</span>
+                    </div>
+                </button>
+                
+                <!-- Módulo 2 -->
+                <button class="huge-card nav-btn" data-target="view-documentos">
+                    <div class="huge-card-icon bg-light-blue">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg>
+                    </div>
+                    <div class="huge-card-content">
+                        <h3>Documentos Virtuales</h3>
+                        <p>Descargue certificados de cuenta, cartolas y comprobantes de forma segura.</p>
+                        <span class="card-action text-muted">Ver documentos &rarr;</span>
+                    </div>
+                </button>
+                
+                <!-- Módulo 3 -->
+                <button class="huge-card nav-btn" data-target="view-solicitudes">
+                    <div class="huge-card-icon bg-teal">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75v-.008z" /></svg>
+                    </div>
+                    <div class="huge-card-content">
+                        <h3>Solicitudes y Trámites</h3>
+                        <p>Actualice sus datos, solicite reposición de tarjeta o revise estados.</p>
+                        <span class="card-action text-muted">Hacer solicitud &rarr;</span>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- VISTA: AGENDAMIENTO -->
+        <section id="view-agendamiento" class="view-section">
+            <button class="btn-back nav-btn" data-target="view-home">&larr; Volver a la Portada</button>
+            <div class="section-header">
+                <h2>Agendamiento de Horas</h2>
+                <p>Reserve su hora de atención en sucursal. No requiere iniciar sesión.</p>
+            </div>
+            
+            <div class="form-container module-card p-4 shadow-sm" style="background-color: white;">
+                <form id="appointment-form" class="standard-form">
+                    <div class="form-group">
+                        <label for="tramite" class="text-large">Paso 1: ¿Qué trámite desea realizar?</label>
+                        <select id="tramite" class="form-control input-large" required>
+                            <option value="" disabled selected>Haga clic aquí para seleccionar...</option>
+                            <option value="Apertura de Cuenta">Apertura de Cuenta</option>
+                            <option value="Solicitud de Crédito">Solicitud de Crédito</option>
+                            <option value="Asesoría en Inversiones">Asesoría en Inversiones</option>
+                            <option value="Operaciones de Caja">Operaciones de Caja</option>
+                        </select>
+                    </div>
+                    <div class="form-group mt-2">
+                        <label for="fecha" class="text-large">Paso 2: Elija la fecha de atención</label>
+                        <input type="date" id="fecha" class="form-control input-large" required>
+                    </div>
+                    <div class="form-group mt-2">
+                        <label for="hora" class="text-large">Paso 3: Elija el horario</label>
+                        <select id="hora" class="form-control input-large" required>
+                            <option value="" disabled selected>Haga clic aquí para elegir horario...</option>
+                            <option value="09:00 - 10:00 hrs">Mañana: 09:00 - 10:00 hrs</option>
+                            <option value="10:00 - 11:00 hrs">Mañana: 10:00 - 11:00 hrs</option>
+                            <option value="11:00 - 12:00 hrs">Mañana: 11:00 - 12:00 hrs</option>
+                            <option value="12:00 - 13:00 hrs">Mediodía: 12:00 - 13:00 hrs</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-large btn-full mt-4">Confirmar Reserva de Hora</button>
+                </form>
+                
+                <!-- Mensaje de Exito y Resumen -->
+                <div id="success-message" class="hidden text-center">
+                    <div class="alert-icon-large mx-auto mb-4" style="background-color: var(--success-bg); color: var(--success-text);">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    </div>
+                    <h3 class="text-large font-bold mb-2 text-primary">¡Su hora ha sido agendada con éxito!</h3>
+                    <p class="mb-4">Lo esperamos en nuestra sucursal. Aquí tiene el resumen de su reserva:</p>
+                    
+                    <div class="summary-box mb-4">
+                        <div class="summary-item">
+                            <span class="summary-label">Trámite:</span>
+                            <span class="summary-value font-bold" id="resumen-tramite">--</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Fecha:</span>
+                            <span class="summary-value font-bold" id="resumen-fecha">--</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Horario:</span>
+                            <span class="summary-value font-bold" id="resumen-hora">--</span>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-2" style="justify-content: center;">
+                        <button class="btn btn-outline" onclick="app.resetAppointmentForm()">Agendar otra hora</button>
+                        <button class="btn btn-primary nav-btn" data-target="view-home">Volver a la Portada</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA: DOCUMENTOS -->
+        <section id="view-documentos" class="view-section">
+            <button class="btn-back nav-btn" data-target="view-home">&larr; Volver a la Portada</button>
+            <div class="section-header">
+                <h2>Documentos Virtuales</h2>
+                <p>Consulte y descargue sus documentos personales de forma inmediata.</p>
+            </div>
+            
+            <!-- Mensaje si no está logueado -->
+            <div id="docs-unauth" class="module-card p-4 text-center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="icon-xl text-muted mx-auto mb-2" style="width:4rem;height:4rem;"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>
+                <h3 class="text-large mb-2">Inicie sesión para ver sus documentos</h3>
+                <p class="text-muted mb-4">Por seguridad, requerimos verificar su identidad para acceder a certificados y cartolas personales.</p>
+                <button class="btn btn-primary btn-large trigger-login">Iniciar Sesión Ahora</button>
+            </div>
+            
+            <!-- Contenido si está logueado -->
+            <div id="docs-auth" class="hidden">
+                <div class="module-card">
+                    <ul class="document-list p-4">
+                        <li class="document-item">
+                            <div class="document-info">
+                                <h4 class="document-name text-large">Certificado de Cuenta</h4>
+                                <span class="document-date">Generado hoy</span>
+                            </div>
+                            <div class="document-actions">
+                                <span class="badge badge-success">Disponible</span>
+                                <button class="btn btn-secondary action-download">Descargar PDF</button>
+                            </div>
+                        </li>
+                        <li class="document-item">
+                            <div class="document-info">
+                                <h4 class="document-name text-large">Cartola Bancaria</h4>
+                                <span class="document-date">Período: Mes actual</span>
+                            </div>
+                            <div class="document-actions">
+                                <span class="badge badge-warning">En Proceso</span>
+                                <button class="btn btn-secondary disabled" disabled>Descargar PDF</button>
+                            </div>
+                        </li>
+                        <li class="document-item">
+                            <div class="document-info">
+                                <h4 class="document-name text-large">Comprobante Transferencia</h4>
+                                <span class="document-date">Última transacción</span>
+                            </div>
+                            <div class="document-actions">
+                                <span class="badge badge-neutral">Completado</span>
+                                <button class="btn btn-secondary action-download">Descargar PDF</button>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="p-4 border-top bg-light">
+                        <button class="btn btn-outline btn-large btn-full" onclick="alert('Solicitud enviada exitosamente.')">Solicitar Nuevo Documento</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA: SOLICITUDES -->
+        <section id="view-solicitudes" class="view-section">
+            <button class="btn-back nav-btn" data-target="view-home">&larr; Volver a la Portada</button>
+            <div class="section-header">
+                <h2>Solicitudes y Trámites</h2>
+                <p>Seleccione el trámite que desea realizar o revisar.</p>
+            </div>
+            
+            <div class="request-grid">
+                <button class="request-card trigger-alert" data-title="Actualización de Datos" data-desc="Su solicitud para actualizar datos ha sido ingresada al sistema. Recibirá un SMS de confirmación.">
+                    <div class="request-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>
+                    </div>
+                    <div class="request-text">Actualización de Datos</div>
+                </button>
+                <button class="request-card trigger-alert" data-title="Reposición de Tarjeta" data-desc="El formulario de reposición de tarjeta se abrirá en breve.">
+                    <div class="request-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" /></svg>
+                    </div>
+                    <div class="request-text">Reposición de Tarjeta</div>
+                </button>
+                <button class="request-card trigger-alert" data-title="Solicitud de Certificado Especial" data-desc="Su solicitud está en curso. Estará disponible en la sección de Documentos en 24 hrs.">
+                    <div class="request-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg>
+                    </div>
+                    <div class="request-text">Solicitud de Certificado</div>
+                </button>
+                <button class="request-card trigger-alert" data-title="Estado de Trámite: En Revisión" data-desc="Su solicitud de crédito hipotecario actualmente se encuentra en etapa de evaluación de antecedentes.">
+                    <div class="request-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" /></svg>
+                    </div>
+                    <div class="request-text">Revisión de Trámite</div>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Asistente Virtual Flotante -->
+    <div id="floating-chat-widget">
+        <!-- Chat Window -->
+        <div id="chat-window" class="chat-window hidden shadow-lg">
+            <div class="chat-header bg-indigo text-white">
+                <div class="d-flex align-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="icon-sm"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" /></svg>
+                    <span class="font-bold">Asistente Virtual</span>
+                </div>
+                <button id="btn-close-chat" class="btn-icon text-white" aria-label="Cerrar chat">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <div class="chat-body" id="chat-flow">
+                <!-- Mensaje Inicial -->
+                <div class="chat-message bot mt-2">
+                    <div class="avatar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg></div>
+                    <div class="message-content">
+                        <p><strong>Hola, ¿qué necesita hacer el día de hoy?</strong></p>
+                    </div>
+                </div>
+                <div class="chat-options" id="initial-options">
+                    <button class="chat-chip quick-action" data-action="Agendar hora">Agendar hora</button>
+                    <button class="chat-chip quick-action" data-action="Ver documentos">Ver documentos</button>
+                    <button class="chat-chip quick-action" data-action="Hacer una solicitud">Hacer una solicitud</button>
+                    <button class="chat-chip quick-action" data-action="Hablar con ejecutivo">Hablar con ejecutivo</button>
+                </div>
+            </div>
+            <div class="chat-footer">
+                <input type="text" id="chat-input" class="chat-input" placeholder="Escriba aquí..." aria-label="Escriba su consulta">
+                <button id="btn-mic" class="btn-icon mic-btn" aria-label="Hablar por micrófono" title="Dictar por voz">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" /></svg>
+                </button>
+                <button id="btn-send-chat" class="btn-icon bg-indigo text-white send-btn" aria-label="Enviar mensaje">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:1.25rem;height:1.25rem;"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" /></svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Toggle Button -->
+        <button id="btn-toggle-chat" class="chat-toggle-btn shadow-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="icon-md"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" /></svg>
+            <span>¿Necesitas ayuda?</span>
+        </button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
